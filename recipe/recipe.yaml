@@ -14,7 +14,7 @@ source:
     target_directory: tzcode
 
 build:
-  number: 0
+  number: 1
   noarch: generic
   script:
     file: build.sh
@@ -37,16 +37,18 @@ requirements:
 
 tests:
   - package_contents:
-      # Make sure we only package zoneinfo and nothing else.
       strict: true
       files:
         - share/zoneinfo/**
+        - etc/conda/env_vars.d/tzdata.json
   # must stay a script test — content-based, not path-based
   - script:
-      # Make sure we only package timezone information files.
+      - test "$TZDIR" = "$PREFIX/share/zoneinfo"
+      - test -f "$TZDIR/America/New_York"
+      # Check the timezone files in the activated directory.
       - |
         heads="$(
-          find "${PREFIX}/share/zoneinfo" -type f \
+          find "$TZDIR" -type f \
             \! -name \*.zi \! -name \*.tab \! -name leapseconds \! -name leap-seconds.list \
             -exec sh -c 'head -c4 $1 && echo' sh {} \; \
             | uniq

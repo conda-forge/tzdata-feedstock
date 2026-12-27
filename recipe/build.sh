@@ -18,3 +18,8 @@ make -e \
 
 mkdir -p "${PREFIX}/share"
 mv ./build/share/zoneinfo "${PREFIX}/share/"
+
+# The installer replaces the build prefix in this file with the environment prefix.
+mkdir -p "${PREFIX}/etc/conda/env_vars.d"
+printf '{"TZDIR": "%s/share/zoneinfo"}\n' "${PREFIX}" \
+  > "${PREFIX}/etc/conda/env_vars.d/${PKG_NAME}.json"
